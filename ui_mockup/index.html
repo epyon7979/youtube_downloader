@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>유튜브 다운로더 화면 시안</title>
+<meta name="claude:search" content="유튜브 다운로더 안드로이드 앱의 눌러볼 수 있는 화면 시안. 홈에서 형식과 음질을 고르고, 50곡 목록에서 선택 또는 전체 다운로드를 눌러 진행 화면까지 확인한다. 토마토색 배경 위 휴대폰 화면 형태이며 데이터는 모두 예시이다. 앱 목업, 프로토타입, app mockup.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ee452c,#7d1c0f);--app:light-dark(#fff,#171210);--ink:light-dark(#1b1310,#f8efeb);--sub:light-dark(#6b5b55,#b8a59d);--line:light-dark(#eadfda,#3a2e29);--soft:light-dark(#fbefeb,#2a1f1b);--red:light-dark(#d32f17,#ff7a61);--on:light-dark(#fff,#1b0a06);--cut:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Malgun Gothic",sans-serif;overflow-x:clip}
+main{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) 412px;gap:48px;align-items:center;max-width:1040px;margin:auto;padding:24px}
+aside{color:#fff}aside h1{font-size:44px;line-height:1.08;margin:0 0 20px}aside p{margin:0 0 12px;max-width:26em}
+#phone{height:min(860px,calc(100dvh - 48px));background:var(--app);border:9px solid #14100e;border-radius:44px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 24px 0 -8px #0003}
+header{display:flex;align-items:center;gap:4px;padding:12px 12px 6px;min-height:60px}
+header h2{flex:1;font-size:21px;margin:0 8px;line-height:1.25}
+#body{flex:1;overflow-y:auto;padding:4px 20px 20px}
+footer{padding:12px 20px 18px;border-top:1px solid var(--line);display:grid;gap:8px}footer:empty{display:none}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;background:var(--soft);padding:8px 14px;cursor:pointer;font-weight:500}
+button.main{background:var(--red);color:var(--on);font-weight:700;min-height:52px}
+button.line{background:none;border:1.5px solid var(--red);color:var(--red);min-height:52px;font-weight:700}
+button.txt{background:none;color:var(--red);padding:8px}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--cut);outline-offset:2px}
+.ic{width:44px;padding:0;background:none;display:grid;place-items:center;flex:none}
+svg{display:block}
+input[type=text],input[type=search]{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:transparent;padding:8px 14px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--red);flex:none;margin:0}
+.lab{font-size:14px;color:var(--sub);margin:20px 0 6px;display:block}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{background:none;padding:6px 2px;border-radius:9px}
+.seg button[aria-pressed=true]{background:var(--app);color:var(--red);font-weight:700;box-shadow:0 1px 3px #0004}
+.row{display:flex;align-items:center;gap:10px}
+.set{padding:12px 0;border-bottom:1px solid var(--line);min-height:60px}.set>span,.set>label{flex:1}
+small,.s{font-size:14px;color:var(--sub);display:block;line-height:1.4}
+.wave{display:flex;align-items:center;height:76px;gap:1px;background:var(--red);border-radius:14px;padding:0 10px;margin:2px 0 10px;overflow:hidden}
+.wave i{flex:1;background:#fff;opacity:.4}.wave i.on{opacity:1}.wave i.ad{background:var(--cut);opacity:1}
+.tools{position:sticky;top:-4px;background:var(--app);padding:6px 0;z-index:1}
+.t{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);min-height:62px}
+.t label{display:flex;align-items:center;gap:12px;flex:1;padding:8px 0;cursor:pointer}
+.t b{display:block;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.num{width:22px;text-align:right;color:var(--sub);font-size:14px;flex:none}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+.big{font-size:44px;font-weight:700;line-height:1.1}
+.note{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0}
+.st{font-size:14px;color:var(--sub);flex:none}.st.ok{color:var(--ink);font-weight:700}.st.bad{color:var(--red);font-weight:700}
+#sheet{position:absolute;inset:0;background:#0009;display:flex;align-items:flex-end;z-index:5}#sheet[hidden]{display:none}
+#sheet>div{background:var(--app);width:100%;max-height:88%;overflow:auto;border-radius:24px 24px 0 0;padding:20px}
+#sheet h3{margin:0 0 8px;font-size:20px}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.err{color:var(--red);font-size:14px;min-height:21px;margin:6px 0}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);justify-items:center;gap:20px}#phone{width:min(412px,100%)}aside{width:min(412px,100%)}aside h1{font-size:32px;margin-bottom:8px}}
+@media(max-width:480px){main{padding:0;display:block}aside{display:none}#phone{width:100%;height:100dvh;border:0;border-radius:0;box-shadow:none}}
+</style></head><body>
+<main>
+<aside><h1>유튜브 다운로더 화면 시안</h1>
+<p>휴대폰 화면을 직접 눌러보세요. 분석하기를 누르면 50곡 목록이 나오고, 곡을 골라 받거나 전체를 받을 수 있습니다.</p>
+<p>곡명과 용량은 모두 예시이며 실제 다운로드는 하지 않습니다.</p></aside>
+<section id="phone" aria-label="앱 화면"><header id="head"></header><div id="body"></div><footer id="foot"></footer><div id="sheet" hidden></div></section>
+</main>
+<script>
+{
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const esc=v=>String(v).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const svg=d=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const I={back:'M15 5l-7 7 7 7',gear:'M4 7h9M17 7h3M4 17h3M11 17h9M15 4v6M9 14v6',down:'M12 4v11M7 11l5 5 5-5M5 20h14',edit:'M4 20h4L19 9l-4-4L4 16z'};
+const names='새벽 네 시의 창문|종이비행기|느린 우체통|파도 뒤의 말|여름 끝 버스|골목 두 번째 집|유리병 편지|달력 뒷면|비 그친 운동장|초록 신호|막차 전 십 분|작은 라디오|구름 정류장|오래된 열쇠|봄날의 계단|한 뼘 거리|안개 낀 다리|주머니 속 바다|겨울 해변|낮은 목소리|별자리 수첩|일요일 식탁|빨간 우산|멀리 있는 불빛|첫눈 예보|다시 걷는 길|창가 자리|손톱달|모래 위 이름|늦은 답장|커튼 사이로|기차가 떠난 뒤|노란 가로등|잠들기 전에|두 개의 그림자|서랍 속 사진|옥상 정원|바람의 순서|천천히 와도 돼|물결무늬|아침 여섯 시|반쯤 남은 커피|조용한 응원|언덕 너머|마지막 페이지|빈 의자|우리의 온도|은하수 산책|내일의 날씨|안녕, 어제'.split('|');
+const kinds={chapter:['챕터 있음','영상 챕터로 나눔'],guess:['챕터 없음','무음 구간으로 추정함'],list:['재생목록','영상 1개를 1곡으로 저장']};
+const cats=[['sponsor','협찬',1],['self','자기 홍보',1],['nonmusic','음악이 아닌 구간',1],['intro','인트로',0],['outro','아웃트로',0]];
+const Q={mp3:['128','192','256','320'],mp4:['360p','720p','1080p','최고']},rate={'360p':800,'720p':2000,'1080p':4000,'최고':9000};
+const folders=['Music/YT','Download/YT','Music/운동','SD카드 없음'];
+let S={v:'home',url:'https://youtu.be/example-50songs',fmt:'mp3',q:{mp3:'192',mp4:'1080p'},folder:folders[0],ad:true,cats:Object.fromEntries(cats.map(c=>[c[0],!!c[2]])),kind:'chapter',tracks:[],split:true,find:'',job:null};
+let undo=null,timer=0;
+const hms=n=>{n=Math.round(n);const h=n/3600|0,m=(n%3600)/60|0,s=n%60,p=x=>String(x).padStart(2,'0');return h?`${h}:${p(m)}:${p(s)}`:`${m}:${p(s)}`};
+const sec=t=>/^\d+(:[0-5]?\d){1,2}$/.test(t.trim())?t.trim().split(':').reduce((a,b)=>a*60+ +b,0):NaN;
+const kb=()=>S.fmt=='mp3'?+S.q.mp3:rate[S.q.mp4];
+const size=l=>{const m=l.reduce((a,t)=>a+t.e-t.s,0)*kb()/8000;return m>=1000?(m/1000).toFixed(1)+'GB':(m<10?m.toFixed(1):Math.round(m))+'MB'};
+const qname=()=>S.fmt=='mp3'?`MP3 ${S.q.mp3}kbps`:`MP4 ${S.q.mp4}`;
+const picked=()=>S.tracks.filter(t=>t.on);
+function make(){let p=0;S.tracks=names.map((n,i)=>{if(S.kind!='list'&&i%17==9)p+=48;const d=178+(i*47)%95,t={id:i+1,n:S.kind=='guess'?`트랙 ${String(i+1).padStart(2,'0')}`:n,s:p,e:p+d,on:true};p+=d;return t});S.find='';S.split=true;undo=null}
+const seg=(k,opts,cur,f=x=>x)=>`<div class="seg">${opts.map(o=>`<button data-a="${k}" data-x="${o}" aria-pressed="${o==cur}">${f(o)}</button>`).join('')}</div>`;
+const head=(t,b,r='')=>$('#head').innerHTML=(b?`<button class="ic" data-a="go" data-x="${b}" aria-label="뒤로">${svg(I.back)}</button>`:'')+`<h2>${t}</h2>`+r;
+const views={
+home(){head('유튜브 다운로더','',`<button class="ic" data-a="go" data-x="settings" aria-label="설정">${svg(I.gear)}</button>`);
+$('#body').innerHTML=`<label class="lab" for="url" style="margin-top:4px">유튜브 주소</label><div class="row"><input type="text" id="url" value="${esc(S.url)}" inputmode="url"><button data-a="paste" style="flex:none">붙여넣기</button></div><div class="err" id="uerr" role="alert"></div>
+<span class="lab" style="margin-top:4px">저장 형식</span>${seg('fmt',['mp3','mp4'],S.fmt,x=>x.toUpperCase())}
+<span class="lab">${S.fmt=='mp3'?'음질 (kbps)':'화질'}</span>${seg('q',Q[S.fmt],S.q[S.fmt])}
+${S.fmt=='mp3'&&+S.q.mp3>192?'<small style="margin-top:6px">원본이 보통 128~160kbps라 음질은 더 좋아지지 않고 용량만 커집니다.</small>':''}
+<div class="row set" style="margin-top:12px"><span>저장 폴더<small>${esc(S.folder)}</small></span><button data-a="folder">변경</button></div>
+<div class="row set"><label for="ad">광고 구간 제외<small>협찬 등 영상 안에 녹화된 구간</small></label><input type="checkbox" id="ad" ${S.ad?'checked':''}></div>
+<span class="lab">시안용 예시 영상</span>${seg('kind',Object.keys(kinds),S.kind,k=>kinds[k][0])}`;
+$('#foot').innerHTML='<button class="main" data-a="scan">분석하기</button>'},
+scan(){head('분석 중','home');$('#body').innerHTML='<p>영상 정보와 곡 구간을 확인하고 있습니다.</p><div class="bar"><i style="width:60%"></i></div>';$('#foot').innerHTML='<button data-a="go" data-x="home">취소</button>'},
+list(){head('곡 선택','home');const T=S.tracks,end=T.length?T.at(-1).e:0;
+$('#body').innerHTML=`<div class="wave" id="wave" aria-hidden="true"></div><b>밤에 듣는 노래 모음 ${T.length}곡</b><small>${hms(end)} · ${kinds[S.kind][1]} · ${qname()}</small>
+${S.kind=='guess'?'<div class="note">챕터와 시간표가 없어 무음 구간으로 추정했습니다. 저장하기 전에 곡 제목과 구간을 확인하세요.</div>':''}
+${S.ad&&S.kind!='list'?`<div class="note row"><span style="flex:1">광고 구간 3곳, 총 2:24 제외</span></div>`:''}
+${S.kind!='list'?`<div class="row set"><label for="split">곡별로 나누기<small>끄면 파일 1개로 저장</small></label><input type="checkbox" id="split" ${S.split?'checked':''}></div>`:''}
+<div id="songs" ${S.split?'':'hidden'}><div class="tools"><input type="search" id="find" placeholder="곡 제목 검색" aria-label="곡 제목 검색" value="${esc(S.find)}"><div class="row" style="gap:0;margin-top:4px"><button class="txt" data-a="all">전체 선택</button><button class="txt" data-a="none">선택 해제</button><button class="txt" data-a="range">범위 선택</button><button class="txt" data-a="undo" id="undo" style="margin-left:auto">되돌리기</button></div></div><div id="rows"></div></div>`;
+rows();foot()},
+job(){const j=S.job;if(!j)return go('home');const done=j.l.filter(t=>t.p>=100).length,bad=j.l.filter(t=>t.bad).length,run=j.run;
+head(run?'다운로드 중':j.stop?'취소됨':'다운로드 완료',run?'':'list');
+const top=$('#body').scrollTop;
+$('#body').innerHTML=`<div class="big">${done} / ${j.l.length}곡</div><div class="bar" style="margin:10px 0"><i style="width:${j.l.reduce((a,t)=>a+t.p,0)/j.l.length}%"></i></div><small>${qname()} · ${esc(S.folder)}</small>${run?'<small>화면을 꺼도 계속 진행됩니다.</small>':''}${bad?`<div class="note">${bad}곡을 저장하지 못했습니다. 네트워크 연결을 확인하고 다시 시도하세요.</div>`:''}
+<div style="margin-top:10px">${j.l.map((t,i)=>`<div class="t"><span class="num">${i+1}</span><b style="flex:1;margin-left:6px">${esc(t.n)}</b>${t.bad?'<span class="st bad">실패</span>':t.p>=100?'<span class="st ok">완료</span>':t.p>0&&run?`<span class="st">변환 ${t.p}%</span>`:`<span class="st">${run?'대기':'취소'}</span>`}</div>`).join('')}</div>`;
+$('#body').scrollTop=top;
+const f=run?'<button data-a="stop">취소</button>':(bad||j.stop?`<button class="main" data-a="retry">${j.stop?'남은 곡 이어받기':'실패한 곡 다시 받기'}</button>`:'')+'<button class="line" data-a="open">폴더 열기</button>';
+if($('#foot').innerHTML!=f)$('#foot').innerHTML=f},
+settings(){head('설정','home');$('#body').innerHTML=`<span class="lab">기본 MP3 음질 (kbps)</span>${seg('q3',Q.mp3,S.q.mp3)}<span class="lab">기본 MP4 화질</span>${seg('q4',Q.mp4,S.q.mp4)}
+<div class="row set" style="margin-top:12px"><span>기본 저장 폴더<small>${esc(S.folder)}</small></span><button data-a="folder">변경</button></div>
+<span class="lab">제외할 구간</span>${cats.map(c=>`<div class="row set" style="min-height:52px"><label for="c-${c[0]}">${c[1]}${c[0]=='intro'?'<small>켜면 곡 일부가 잘릴 수 있음</small>':''}</label><input type="checkbox" id="c-${c[0]}" ${S.cats[c[0]]?'checked':''}></div>`).join('')}
+<div class="row set"><span>추출 엔진<small id="eng">다운로드가 안 되면 업데이트하세요</small></span><button data-a="engine">업데이트</button></div>`;$('#foot').innerHTML=''}};
+function rows(){const f=S.find.trim().toLowerCase(),l=S.tracks.filter(t=>t.n.toLowerCase().includes(f));
+$('#rows').innerHTML=l.map(t=>`<div class="t"><label><input type="checkbox" id="t-${t.id}" data-t="${t.id}" ${t.on?'checked':''}><span class="num">${S.tracks.indexOf(t)+1}</span><span><b>${esc(t.n)}</b><small>${S.kind=='list'?hms(t.e-t.s):`${hms(t.s)} - ${hms(t.e)}`} · ${size([t])}</small></span></label><button class="ic" data-a="edit" data-x="${t.id}" aria-label="${esc(t.n)} 수정">${svg(I.edit)}</button><button class="ic" data-a="one" data-x="${t.id}" aria-label="${esc(t.n)} 이 곡만 받기">${svg(I.down)}</button></div>`).join('')||'<p>검색 결과가 없습니다.</p>';wave()}
+function wave(){const T=S.tracks,n=100,end=T.at(-1).e;$('#wave').innerHTML=Array.from({length:n},(_,i)=>{const p=(i+.5)/n*end,t=T.find(t=>p>=t.s&&p<t.e);return`<i class="${!t?'ad':t.on||!S.split?'on':''}" style="height:${t?22+Math.abs(Math.sin(i*1.7)*Math.cos(i*.6))*66:90}%"></i>`}).join('')}
+function foot(){const p=picked(),T=S.tracks;$('#foot').innerHTML=S.split?`<button class="main" data-a="get" data-x="pick" ${p.length?'':'disabled'}>선택한 ${p.length}곡 다운로드${p.length?` (${size(p)})`:''}</button><button class="line" data-a="get" data-x="all">전체 ${T.length}곡 다운로드 (${size(T)})</button>`:`<button class="main" data-a="get" data-x="whole">파일 1개로 다운로드 (${size(T)})</button>`;const u=$('#undo');if(u)u.hidden=!undo}
+function go(v){clearTimeout(timer);S.v=v;views[v]();$('#body').scrollTop=0;if(v=='job'&&S.job?.run)tick()}
+function start(l){S.job={l:l.map(t=>({n:t.n,p:0,f:l.length>5&&t.id==7})),run:true,stop:false};go('job')}
+function tick(){clearTimeout(timer);const j=S.job,t=j.l.find(t=>t.p<100&&!t.bad);if(!t){j.run=false;return views.job()}t.p+=25;if(t.f&&t.p>=75){t.bad=true;t.p=0;t.f=false}views.job();timer=setTimeout(tick,130)}
+function sheet(h){$('#sheet').hidden=false;$('#sheet').innerHTML=`<div role="dialog" aria-modal="true">${h}</div>`;$('#sheet input,#sheet button')?.focus()}
+const shut=()=>{$('#sheet').hidden=true;$('#sheet').innerHTML=''};
+const save=()=>undo=JSON.stringify(S.tracks);
+const err=(q,m)=>$(q).textContent=m;
+const A={
+go,paste(){$('#url').value=S.url='https://youtu.be/example-50songs'},
+fmt(x){S.fmt=x;views.home()},q(x){S.q[S.fmt]=x;views.home()},kind(x){S.kind=x;views.home()},
+q3(x){S.q.mp3=x;views.settings()},q4(x){S.q.mp4=x;views.settings()},
+scan(){if(!/^https?:\/\/((www|m|music)\.)?(youtube\.com|youtu\.be)\/\S+/.test(S.url.trim()))return err('#uerr','유튜브 주소를 입력하세요.');go('scan');timer=setTimeout(()=>{make();go('list')},900)},
+folder(){sheet(`<h3>저장 폴더 선택</h3><small>실제 앱에서는 안드로이드 폴더 선택 화면이 열립니다.</small>${folders.slice(0,3).map(f=>`<button data-a="setf" data-x="${f}" style="width:100%;margin-top:8px;text-align:left">${f}</button>`).join('')}<button class="txt" data-a="shut">닫기</button>`)},
+setf(x){S.folder=x;shut();views[S.v]()},shut,
+all(){save();S.tracks.forEach(t=>t.on=true);rows();foot()},none(){save();S.tracks.forEach(t=>t.on=false);rows();foot()},
+undo(){if(undo){S.tracks=JSON.parse(undo);undo=null;views.list()}},
+range(){sheet(`<h3>범위 선택</h3><small>입력한 번호의 곡만 선택합니다.</small><div class="two"><div><label class="lab" for="ra">시작 번호</label><input type="text" id="ra" inputmode="numeric" value="1"></div><div><label class="lab" for="rb">끝 번호</label><input type="text" id="rb" inputmode="numeric" value="${Math.min(10,S.tracks.length)}"></div></div><div class="err" id="rerr" role="alert"></div><div class="two"><button data-a="shut">닫기</button><button class="main" data-a="setr">선택</button></div>`)},
+setr(){const a=+$('#ra').value,b=+$('#rb').value,n=S.tracks.length;if(!(Number.isInteger(a)&&Number.isInteger(b)&&a>=1&&a<=b&&b<=n))return err('#rerr',`1부터 ${n} 사이의 번호를 순서대로 입력하세요.`);save();S.tracks.forEach((t,i)=>t.on=i+1>=a&&i+1<=b);shut();rows();foot()},
+edit(x){const i=S.tracks.findIndex(t=>t.id==x),t=S.tracks[i],cut=S.kind!='list';sheet(`<h3>${i+1}번 곡 수정</h3><label class="lab" for="en">곡 제목</label><input type="text" id="en" value="${esc(t.n)}">${cut?`<div class="two"><div><label class="lab" for="es">시작</label><input type="text" id="es" value="${hms(t.s)}"></div><div><label class="lab" for="ee">끝</label><input type="text" id="ee" value="${hms(t.e)}"></div></div>`:''}<div class="err" id="eerr" role="alert"></div>${cut?`<div class="two" style="margin-bottom:10px"><button data-a="merge" data-x="${x}" ${S.tracks[i+1]?'':'disabled'}>다음 곡과 합치기</button><button data-a="cut" data-x="${x}">둘로 나누기</button></div>`:''}<div class="two"><button data-a="shut">닫기</button><button class="main" data-a="sete" data-x="${x}">저장</button></div>`)},
+sete(x){const i=S.tracks.findIndex(t=>t.id==x),t=S.tracks[i],n=$('#en').value.trim();if(!n)return err('#eerr','곡 제목을 입력하세요.');let s=t.s,e=t.e;if($('#es')){s=sec($('#es').value);e=sec($('#ee').value);if(!(s<e))return err('#eerr','시간을 3:25 형식으로, 시작이 끝보다 앞서게 입력하세요.');const a=S.tracks[i-1],b=S.tracks[i+1];if(a&&s<a.e||(b?e>b.s:e>t.e))return err('#eerr','앞뒤 곡의 구간이나 영상 길이를 벗어납니다.')}save();Object.assign(t,{n,s,e});shut();rows();foot()},
+merge(x){save();const i=S.tracks.findIndex(t=>t.id==x);S.tracks[i].e=S.tracks[i+1].e;S.tracks.splice(i+1,1);shut();views.list()},
+cut(x){save();const i=S.tracks.findIndex(t=>t.id==x),t=S.tracks[i],m=Math.round((t.s+t.e)/2);S.tracks.splice(i+1,0,{...t,id:Math.max(...S.tracks.map(t=>t.id))+1,n:t.n+' (2)',s:m});t.e=m;shut();views.list()},
+one(x){start(S.tracks.filter(t=>t.id==x))},
+get(x){start(x=='all'?S.tracks:x=='pick'?picked():[{id:0,n:'밤에 듣는 노래 모음'}])},
+stop(){clearTimeout(timer);S.job.run=false;S.job.stop=true;views.job()},
+retry(){S.job.l.forEach(t=>t.bad=false);S.job.run=true;S.job.stop=false;go('job')},
+open(){sheet(`<h3>${esc(S.folder)}</h3><small>실제 앱에서는 파일 앱으로 이 폴더가 열립니다.</small>${S.job.l.filter(t=>t.p>=100).map((t,i)=>`<div class="t">${String(i+1).padStart(2,'0')} ${esc(t.n)}.${S.fmt}</div>`).join('')||'<p>저장된 파일이 없습니다.</p>'}<button data-a="shut" style="width:100%;margin-top:12px">닫기</button>`)},
+engine(){$('#eng').textContent='최신 상태입니다 (예시)'}};
+$('#phone').addEventListener('click',e=>{if(e.target.id=='sheet')return shut();const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.x)});
+$('#phone').addEventListener('input',e=>{const t=e.target;if(t.id=='url'){S.url=t.value;err('#uerr','')}if(t.id=='find'){S.find=t.value;rows()}});
+$('#phone').addEventListener('change',e=>{const t=e.target;if(t.dataset.t){save();S.tracks.find(x=>x.id==t.dataset.t).on=t.checked;wave();foot()}else if(t.id=='ad')S.ad=t.checked;else if(t.id=='split'){S.split=t.checked;$('#songs').hidden=!t.checked;wave();foot()}else if(t.id.startsWith('c-'))S.cats[t.id.slice(2)]=t.checked});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')shut()});
+const boot=d=>{if(d?.S)S=d.S;if(S.v=='scan')S.v='home';go(S.v)};
+const h=window.claude?.hot;h?.snapshot?.(()=>({S}));
+if(h?.ready)h.ready(boot);else boot(h?.data);
+}
+</script></body></html>
