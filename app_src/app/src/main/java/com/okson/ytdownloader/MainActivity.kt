@@ -40,16 +40,16 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalContentColor provides Look.colors.onSurface) {
                     val state by AppModel.state.collectAsState()
                     LaunchedEffect(state.job?.running) { if (state.job?.running == true) requestNotification() }
-                    BackHandler(state.screen != Screen.HOME && state.job?.running != true) {
-                        AppModel.go(if (state.screen == Screen.JOB) Screen.LIST else Screen.HOME)
+                    BackHandler(state.screen != Screen.HOME) {
+                        AppModel.go(state.backScreen())
                     }
-                    Box(Modifier.fillMaxSize().background(Look.background)) {
+                    Box(Modifier.fillMaxSize().background(Look.colors.background)) {
                         val modifier = Modifier.safeDrawingPadding()
                         when (state.screen) {
                             Screen.HOME -> HomeScreen(state, modifier)
-                            Screen.LIST -> ListScreen(state, modifier)
-                            Screen.JOB -> JobScreen(state, modifier)
+                            Screen.LIST, Screen.JOB -> DownloadScreens(state, modifier)
                             Screen.SETTINGS -> SettingsScreen(state, modifier)
+                            Screen.MUSIC -> MusicScreen(modifier)
                         }
                     }
                 }

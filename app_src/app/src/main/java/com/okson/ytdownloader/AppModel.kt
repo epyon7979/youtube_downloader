@@ -365,8 +365,13 @@ object AppModel {
             ) { p -> setItem(track.id) { it.copy(percent = p) } }
             work.check()
             val name = TrackPlanner.fileName(item.number.takeIf { it > 0 }, track.title, job.output.format.extension)
-            Store.save(app, job.folder, target, name, job.output.format)
-            setItem(track.id) { it.copy(status = ItemStatus.DONE, percent = 100) }
+            val uri = Store.save(app, job.folder, target, name, job.output.format)
+            val song = if (job.output.format == Format.MP3) Song(uri.toString(), track.title) else null
+            if (song != null) {
+                runCatching { MusicStore.get(app).record(song, job.folder) }
+                    .onFailure { Log.w(TAG, "다운로드 기록 저장 실패", it) }
+            }
+            setItem(track.id) { it.copy(status = ItemStatus.DONE, percent = 100, song = song) }
         } catch (e: CanceledByUser) {
             Log.i(TAG, "변환 취소", e)
         } catch (e: Exception) {
@@ -397,7 +402,7 @@ object AppModel {
         val text = e.message.orEmpty()
         fun has(vararg keys: String) = keys.any { text.contains(it, ignoreCase = true) }
         return when {
-            e is Store.FolderLost -> "저장 폴더를 사용할 수 없습니다. 첫 화면에서 폴더를 다시 선택하세요."
+            e is Store.FolderLost -> "저장 폴더를 사용할 수 없습니다. 곡 선택 화면에서 폴더를 다시 선택하세요."
             has("private video") -> "비공개 영상이라 받을 수 없습니다."
             has("video unavailable", "video is unavailable") -> "볼 수 없는 영상입니다."
             has("sign in to confirm") -> "유튜브가 로그인을 요구해 받을 수 없습니다."

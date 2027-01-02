@@ -9,7 +9,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,8 +21,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -31,7 +31,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
@@ -39,7 +38,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
@@ -48,7 +46,6 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,8 +54,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -69,19 +64,23 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.sin
+import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.key
 
 private val rates = listOf(128, 192, 256, 320)
 private val cutColor = Color(0xFFFFD23F)
-private val round = RoundedCornerShape(16.dp)
+private val round = RoundedCornerShape(12.dp)
 
 @Composable
-private fun TopBar(title: String, onBack: (() -> Unit)? = null, action: @Composable () -> Unit = {}) {
+internal fun TopBar(
+    title: String, onBack: (() -> Unit)? = null, weight: FontWeight = FontWeight.Bold,
+    compact: Boolean = false, action: @Composable () -> Unit = {},
+) {
     Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) IconButton(onBack) { Icon(painterResource(R.drawable.ic_back), "뒤로") }
-        Text(title, Modifier.weight(1f).padding(horizontal = 12.dp), color = Look.navy, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(title, Modifier.weight(1f).padding(horizontal = 12.dp), color = Look.colors.onSurface,
+            style = MaterialTheme.typography.titleLarge, fontWeight = weight,
+            fontSize = if (compact) 18.sp else MaterialTheme.typography.titleLarge.fontSize)
         action()
     }
 }
@@ -98,7 +97,7 @@ private fun Label(text: String) =
 private fun Note(text: String) = Text(
     text,
     Modifier.fillMaxWidth().padding(vertical = 6.dp).clip(RoundedCornerShape(12.dp))
-        .background(Color.White.copy(alpha = 0.75f)).padding(14.dp, 10.dp),
+        .background(Look.colors.surfaceVariant).padding(14.dp, 10.dp),
     style = MaterialTheme.typography.bodyMedium,
 )
 
@@ -117,7 +116,6 @@ private fun CheckRow(title: String, sub: String, checked: Boolean, onChange: (Bo
     HorizontalDivider()
 }
 
-/** 선택한 칸이 남색으로 채워지는 가로 선택 버튼 */
 @Composable
 private fun <T> Choice(options: List<T>, selected: T, label: (T) -> String, enabled: Boolean = true, onSelect: (T) -> Unit) {
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
@@ -125,8 +123,9 @@ private fun <T> Choice(options: List<T>, selected: T, label: (T) -> String, enab
             SegmentedButton(
                 option == selected, { onSelect(option) }, SegmentedButtonDefaults.itemShape(i, options.size, round), icon = {}, enabled = enabled,
                 colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = Look.navy, activeContentColor = Color.White, inactiveContainerColor = Color.White.copy(alpha = 0.6f),
-                    activeBorderColor = Look.navy, inactiveBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                    activeContainerColor = Look.colors.secondaryContainer, activeContentColor = Look.colors.onSecondaryContainer,
+                    inactiveContainerColor = Color.White,
+                    activeBorderColor = Look.colors.primary, inactiveBorderColor = MaterialTheme.colorScheme.outlineVariant,
                 ),
             ) { Text(label(option), maxLines = 1) }
         }
@@ -157,7 +156,7 @@ private fun FolderRow(state: AppState) {
             Text("저장 폴더")
             Sub(state.folderName)
         }
-        FilledTonalButton({ picker.launch(Store.folderUri(state.folder, state.output.format)) }) { Text("변경") }
+        FilledTonalButton({ picker.launch(Store.folderUri(state.folder, state.output.format)) }, enabled = state.job?.running != true) { Text("변경") }
     }
     HorizontalDivider()
 }
@@ -169,31 +168,26 @@ private fun Footer(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun GradientButton(onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true, content: @Composable () -> Unit) {
-    val fill = if (enabled) Look.gradient else Look.disabled
-    Box(
-        modifier.heightIn(min = 54.dp).shadow(if (enabled) 6.dp else 0.dp, round).background(fill, round)
-            .clickable(enabled, role = Role.Button, onClick = onClick).padding(8.dp, 6.dp),
-        contentAlignment = Alignment.Center,
-    ) { CompositionLocalProvider(LocalContentColor provides Color.White, content = content) }
+private fun PrimaryButton(onClick: () -> Unit, modifier: Modifier, enabled: Boolean = true, content: @Composable () -> Unit) {
+    Button(onClick, modifier.heightIn(min = 54.dp), enabled = enabled, shape = round, contentPadding = PaddingValues(8.dp, 6.dp)) { content() }
 }
 
 @Composable
-private fun NavyButton(onClick: () -> Unit, modifier: Modifier, content: @Composable () -> Unit) =
-    Button(onClick, modifier.heightIn(min = 54.dp), shape = round, contentPadding = PaddingValues(8.dp, 6.dp), elevation = ButtonDefaults.buttonElevation(4.dp)) { content() }
+private fun SecondaryButton(onClick: () -> Unit, modifier: Modifier, content: @Composable () -> Unit) =
+    FilledTonalButton(onClick, modifier.heightIn(min = 54.dp), shape = round, contentPadding = PaddingValues(8.dp, 6.dp)) { content() }
 
 @Composable
 private fun WideButton(text: String, enabled: Boolean = true, onClick: () -> Unit) =
-    GradientButton(onClick, Modifier.fillMaxWidth(), enabled) { Text(text, fontWeight = FontWeight.Bold) }
+    PrimaryButton(onClick, Modifier.fillMaxWidth(), enabled) { Text(text, fontWeight = FontWeight.Bold) }
 
 @Composable
-private fun WideOutline(text: String, onClick: () -> Unit) =
-    NavyButton(onClick, Modifier.fillMaxWidth()) { Text(text, fontWeight = FontWeight.Bold) }
+private fun WideSecondary(text: String, onClick: () -> Unit) =
+    SecondaryButton(onClick, Modifier.fillMaxWidth()) { Text(text, fontWeight = FontWeight.Bold) }
 
 /** 하단에 나란히 놓는 버튼의 두 줄 문구 */
 @Composable
 private fun TwoLine(main: String, sub: String) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
-    Text(main, fontWeight = FontWeight.Bold)
+    Text(main, fontWeight = FontWeight.Normal)
     Text(sub, style = MaterialTheme.typography.bodySmall)
 }
 
@@ -203,19 +197,26 @@ fun HomeScreen(state: AppState, modifier: Modifier) {
     val focus = LocalFocusManager.current
     Column(modifier.fillMaxSize()) {
         TopBar("유튜브 다운로더") {
+            TextButton({ AppModel.go(Screen.MUSIC) }, enabled = !state.analyzing) { Text("내 음악") }
             IconButton({ AppModel.go(Screen.SETTINGS) }, enabled = !state.analyzing) { Icon(painterResource(R.drawable.ic_settings), "설정") }
         }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(state.url, AppModel::setUrl, Modifier.weight(1f), label = { Text("유튜브 주소") }, singleLine = true, enabled = !state.analyzing, shape = round, colors = Look.field())
-                IconButton({
-                    val clip = context.getSystemService(ClipboardManager::class.java).primaryClip
-                    val text = if (clip != null && clip.itemCount > 0) clip.getItemAt(0).coerceToText(context).toString() else ""
-                    if (text.isNotBlank()) AppModel.setUrl(text.trim())
-                }, Modifier.padding(top = 8.dp).size(54.dp).shadow(4.dp, round).background(Look.gradient, round), enabled = !state.analyzing) {
-                    Icon(painterResource(R.drawable.ic_paste), "붙여넣기", tint = Color.White)
-                }
-            }
+            Label("유튜브 주소")
+            OutlinedTextField(
+                state.url, AppModel::setUrl, Modifier.fillMaxWidth(),
+                placeholder = { Text("영상 또는 재생목록 링크", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                singleLine = true, enabled = !state.analyzing, shape = round, colors = Look.field(),
+                isError = state.error.isNotEmpty(),
+                trailingIcon = {
+                    IconButton({
+                        val clip = context.getSystemService(ClipboardManager::class.java).primaryClip
+                        val text = if (clip != null && clip.itemCount > 0) clip.getItemAt(0).coerceToText(context).toString() else ""
+                        if (text.isNotBlank()) AppModel.setUrl(text.trim())
+                    }, enabled = !state.analyzing) {
+                        Icon(painterResource(R.drawable.ic_paste), "붙여넣기")
+                    }
+                },
+            )
             if (state.error.isNotEmpty()) Text(state.error, Modifier.padding(top = 6.dp), color = MaterialTheme.colorScheme.error)
             Label("저장 형식")
             Choice(Format.entries, state.output.format, { it.name }) { AppModel.setOutput(state.output.copy(format = it)) }
@@ -226,8 +227,8 @@ fun HomeScreen(state: AppState, modifier: Modifier) {
                 Label("화질")
                 PictureQuality(state.output)
             }
-            FolderRow(state)
-            CheckRow("광고 구간 제외", "협찬 등 영상 안에 녹화된 구간", state.adOn, AppModel::setAd)
+            HorizontalDivider(Modifier.padding(top = 22.dp))
+            CheckRow("광고 구간 제외", "영상에 포함된 협찬 광고 등을 건너뜁니다", state.adOn, AppModel::setAd)
         }
         Footer {
             if (state.analyzing) {
@@ -235,9 +236,9 @@ fun HomeScreen(state: AppState, modifier: Modifier) {
                 val percent = state.percent
                 if (percent == null) LinearProgressIndicator(Modifier.fillMaxWidth())
                 else LinearProgressIndicator({ percent / 100f }, Modifier.fillMaxWidth())
-                WideOutline("취소", onClick = AppModel::cancel)
+                WideSecondary("취소", onClick = AppModel::cancel)
             } else {
-                WideButton("분석하기", !state.engineBusy) {
+                WideButton("링크 분석하기", !state.engineBusy && state.url.isNotBlank()) {
                     focus.clearFocus()
                     AppModel.analyze()
                 }
@@ -253,9 +254,25 @@ private sealed interface Sheet {
 }
 
 @Composable
-fun ListScreen(state: AppState, modifier: Modifier) {
+fun DownloadScreens(state: AppState, modifier: Modifier) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val tracks = rememberLazyListState()
+    key(state.job?.sessionId) {
+        val music = rememberMusic()
+        val downloads = rememberLazyListState()
+        if (state.screen == Screen.LIST) ListScreen(state, modifier, music, tracks, query) { query = it }
+        else JobScreen(state, modifier, music, downloads)
+    }
+}
+
+@Composable
+private fun ListScreen(
+    state: AppState, modifier: Modifier, music: Music, scroll: LazyListState,
+    find: String, onFind: (String) -> Unit,
+) {
     val video = state.video ?: return
-    var find by rememberSaveable { mutableStateOf("") }
+    val job = state.job
+    val running = job?.running == true
     var sheet by remember { mutableStateOf<Sheet?>(null) }
     val playlist = video.kind == SourceKind.PLAYLIST
     val tracks = video.tracks
@@ -264,17 +281,15 @@ fun ListScreen(state: AppState, modifier: Modifier) {
     fun left(t: Track) = TrackPlanner.remaining(t, state.cuts)
 
     Column(modifier.fillMaxSize()) {
-        TopBar("곡 선택", { AppModel.go(Screen.HOME) })
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 20.dp)) {
+        TopBar("곡 선택", { AppModel.go(state.backScreen()) }, FontWeight.Normal, compact = true) {
+            if (job != null && !running) {
+                TextButton({ AppModel.go(Screen.JOB) }) { Text("다운로드 결과", fontWeight = FontWeight.Normal) }
+            }
+        }
+        LazyColumn(Modifier.weight(1f), state = scroll, contentPadding = PaddingValues(horizontal = 20.dp)) {
             item {
-                Column(
-                    Modifier.fillMaxWidth().shadow(8.dp, RoundedCornerShape(20.dp)).background(Look.gradient, RoundedCornerShape(20.dp)).padding(18.dp, 14.dp),
-                ) {
-                    Text(video.title, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text("${tracks.size}곡 · ${TimeText.format(video.duration)} · ${video.kind.label}", color = Color.White, style = MaterialTheme.typography.bodyMedium)
-                    if (!playlist) Wave(video, state)
-                }
-                Sub(state.output.label + " · " + state.folderName, Modifier.padding(top = 8.dp))
+                AnalysisSummary(video, state)
+                FolderRow(state)
                 if (state.error.isNotEmpty()) Text(state.error, color = MaterialTheme.colorScheme.error)
                 if (state.output.format == Format.MP4 && state.cuts.any { it.on }) Note("제외 구간이 들어 있는 곡은 영상을 다시 만들어야 해서 오래 걸립니다.")
                 if (video.kind == SourceKind.SILENCE) {
@@ -302,7 +317,7 @@ fun ListScreen(state: AppState, modifier: Modifier) {
             }
             if (state.split) {
                 item {
-                    OutlinedTextField(find, { find = it }, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("곡 제목 검색") }, singleLine = true, shape = round, colors = Look.field())
+                    OutlinedTextField(find, onFind, Modifier.fillMaxWidth().padding(top = 8.dp), label = { Text("곡 제목 검색") }, singleLine = true, shape = round, colors = Look.field())
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         val pad = PaddingValues(horizontal = 6.dp)
                         TextButton({ AppModel.selectAll(true) }, contentPadding = pad) { Text("전체 선택") }
@@ -313,23 +328,28 @@ fun ListScreen(state: AppState, modifier: Modifier) {
                 }
                 if (shown.isEmpty()) item { Text("검색 결과가 없습니다.", Modifier.padding(vertical = 16.dp)) }
                 items(shown, key = { it.id }) { track ->
-                    TrackRow(track, numbers[track.id] ?: 0, playlist, left(track), state.output) { sheet = Sheet.Edit(track) }
+                    TrackRow(track, numbers[track.id] ?: 0, playlist, left(track), state.output, !running) { sheet = Sheet.Edit(track) }
                 }
             }
         }
         Footer {
+            PlayerBar(music)
             val picked = tracks.filter { it.on }
-            if (state.split) {
+            if (job != null && job.running) {
+                PrimaryButton({ AppModel.go(Screen.JOB) }, Modifier.fillMaxWidth()) {
+                    TwoLine("다운로드 진행 보기", "${job.done} / ${job.items.size}곡 완료")
+                }
+            } else if (state.split) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GradientButton({ AppModel.download(picked) }, Modifier.weight(1f), picked.isNotEmpty()) {
+                    PrimaryButton({ AppModel.download(picked) }, Modifier.weight(1f), picked.isNotEmpty()) {
                         TwoLine("선택 ${picked.size}곡 받기", state.output.size(picked.sumOf(::left)))
                     }
-                    NavyButton({ AppModel.download(tracks) }, Modifier.weight(1f)) {
+                    SecondaryButton({ AppModel.download(tracks) }, Modifier.weight(1f)) {
                         TwoLine("전체 ${tracks.size}곡 받기", state.output.size(tracks.sumOf(::left)))
                     }
                 }
             } else {
-                WideButton("파일 1개로 다운로드", onClick = AppModel::downloadWhole)
+                PrimaryButton(AppModel::downloadWhole, Modifier.fillMaxWidth()) { Text("파일 1개로 다운로드", fontWeight = FontWeight.Normal) }
             }
         }
     }
@@ -342,83 +362,113 @@ fun ListScreen(state: AppState, modifier: Modifier) {
 }
 
 @Composable
-private fun TrackRow(track: Track, number: Int, playlist: Boolean, left: Double, output: Output, onEdit: () -> Unit) {
+internal fun TrackMark(number: Int, checked: Boolean, enabled: Boolean = true) {
+    Box(
+        Modifier.size(42.dp).then(
+            if (checked) Modifier.background(Look.colors.primary, CircleShape)
+            else Modifier.border(1.5.dp, if (enabled) Look.colors.outline else Look.colors.outlineVariant, CircleShape),
+        ),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (checked) Icon(painterResource(R.drawable.ic_check), null, tint = Color.White)
+        else Text("$number", color = Look.colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+private fun TrackRow(track: Track, number: Int, playlist: Boolean, left: Double, output: Output, canDownload: Boolean, onEdit: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 62.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier.weight(1f).toggleable(track.on, role = Role.Checkbox) { AppModel.toggle(track.id, it) }.padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // 선택한 곡은 채운 원, 선택하지 않은 곡은 번호만 보이는 빈 원
-            Box(
-                Modifier.size(42.dp).then(
-                    if (track.on) Modifier.shadow(4.dp, CircleShape).background(Look.gradient, CircleShape)
-                    else Modifier.border(1.5.dp, MaterialTheme.colorScheme.outline, CircleShape),
-                ),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (track.on) Icon(painterResource(R.drawable.ic_check), null, tint = Color.White)
-                else Text("$number", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-            }
+            TrackMark(number, track.on)
             Column(Modifier.padding(start = 12.dp)) {
-                Text(if (track.on) "$number. ${track.title}" else track.title, color = Look.navy, fontWeight = FontWeight.Medium)
+                Text(if (track.on) "$number. ${track.title}" else track.title, color = Look.colors.onSurface, fontWeight = FontWeight.Normal)
                 val time = if (playlist) TimeText.format(track.length) else "${TimeText.format(track.start)} - ${TimeText.format(track.end)}"
                 Sub(if (track.length > 0 && left < TrackPlanner.MIN_LENGTH) "$time · 제외 구간" else "$time · ${output.size(left)}")
             }
         }
         IconButton(onEdit) { Icon(painterResource(R.drawable.ic_edit), "${track.title} 수정") }
-        IconButton({ AppModel.download(listOf(track)) }) { Icon(painterResource(R.drawable.ic_download), "${track.title} 이 곡만 받기") }
+        IconButton({ AppModel.download(listOf(track)) }, enabled = canDownload) { Icon(painterResource(R.drawable.ic_download), "${track.title} 이 곡만 받기") }
     }
     HorizontalDivider()
 }
 
-/** 곡 배치를 보여주는 그림. 흐린 막대는 선택하지 않은 곡, 노란 막대는 제외 구간이다. */
 @Composable
-private fun Wave(video: Video, state: AppState) {
-    val bar = Color.White
-    Canvas(Modifier.fillMaxWidth().padding(top = 8.dp).height(36.dp)) {
-        val count = 100
-        val step = size.width / count
-        for (i in 0 until count) {
-            val at = (i + 0.5) / count * video.duration
-            val cut = state.cuts.any { it.on && at >= it.start && at < it.end }
-            val on = !state.split || video.tracks.any { it.on && at >= it.start && at < it.end }
-            val h = size.height * if (cut) 0.9f else (0.22 + abs(sin(i * 1.7) * cos(i * 0.6)) * 0.66).toFloat()
-            drawRoundRect(
-                if (cut) cutColor else bar.copy(alpha = if (on) 1f else 0.35f),
-                Offset(i * step, (size.height - h) / 2), Size(step * 0.7f, h), CornerRadius(step / 3),
-            )
+private fun AnalysisSummary(video: Video, state: AppState) {
+    val tracks = video.tracks
+    val cuts = state.cuts.filter { it.on }
+    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(video.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Normal,
+            maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Sub(listOfNotNull(video.kind.label, TimeText.format(video.duration).takeIf { video.duration > 0 },
+            state.output.label).joinToString("  ·  "))
+        if (video.kind != SourceKind.PLAYLIST && video.duration > 0) {
+            Canvas(Modifier.fillMaxWidth().padding(vertical = 6.dp).height(8.dp)
+                .clip(CircleShape).background(Look.colors.outlineVariant)) {
+                fun x(seconds: Double) = (seconds / video.duration).coerceIn(0.0, 1.0).toFloat() * size.width
+                fun segment(start: Double, end: Double, color: Color) {
+                    val width = x(end) - x(start)
+                    if (width > 0) drawRect(color, Offset(x(start), 0f), Size(width, size.height))
+                }
+                if (!state.split) drawRect(Look.colors.primary)
+                else tracks.filter { it.on }.forEach { segment(it.start, it.end, Look.colors.primary) }
+                if (state.split) tracks.drop(1).forEach {
+                    drawRect(Color.White, Offset(x(it.start), 0f), Size(1.dp.toPx(), size.height))
+                }
+                cuts.forEach { segment(it.start, it.end, cutColor) }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(if (state.split) "전체 ${tracks.size}곡 중 ${tracks.count { it.on }}곡 선택" else "파일 1개로 저장",
+                color = Look.colors.primary, style = MaterialTheme.typography.bodyMedium)
+            if (cuts.isNotEmpty()) Sub("제외 구간 ${cuts.size}곳")
         }
     }
+    HorizontalDivider()
 }
 
 @Composable
-fun JobScreen(state: AppState, modifier: Modifier) {
+private fun JobScreen(state: AppState, modifier: Modifier, music: Music, scroll: LazyListState) {
     val job = state.job ?: return
     val context = LocalContext.current
     var openFailed by remember { mutableStateOf(false) }
+    val songs = job.items.mapNotNull { it.song }
     Column(modifier.fillMaxSize()) {
         val title = if (job.running) "다운로드 중" else if (job.canceled) "취소됨" else if (job.failed > 0) "일부 실패" else "다운로드 완료"
-        TopBar(title, if (job.running) null else ({ AppModel.go(Screen.LIST) }))
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 20.dp)) {
+        TopBar(title, { AppModel.go(Screen.LIST) }, FontWeight.Normal) {
+            TextButton({ AppModel.go(Screen.LIST) }) { Text("곡 선택") }
+        }
+        LazyColumn(Modifier.weight(1f), state = scroll, contentPadding = PaddingValues(horizontal = 20.dp)) {
             item {
                 Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(142.dp).shadow(10.dp, CircleShape).background(Look.gradient, CircleShape), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(142.dp), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(
                             { job.items.sumOf { it.percent } / 100f / job.items.size }, Modifier.size(126.dp),
-                            color = Color.White, trackColor = Color.White.copy(alpha = 0.3f), strokeWidth = 6.dp,
+                            color = Look.colors.primary, trackColor = Look.colors.secondaryContainer, strokeWidth = 6.dp,
                         )
-                        Text("${job.done} / ${job.items.size}곡", color = Color.White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        Text("${job.done} / ${job.items.size}곡", color = Look.colors.onSurface, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                     }
                 }
                 Sub("${job.output.label} · ${job.folderName}")
                 if (job.running) Sub(job.message.ifEmpty { "변환 중" } + " · 화면을 꺼도 계속 진행됩니다.")
                 if (job.failed > 0 && !job.running) Note("${job.failed}곡을 저장하지 못했습니다. 안내를 확인하고 다시 시도하세요.")
                 if (openFailed) Note("폴더를 열 앱을 찾지 못했습니다. 내 파일 앱에서 ${job.folderName} 폴더를 확인하세요.")
+                if (!job.running && job.failed > 0) {
+                    FolderRow(state)
+                    if (state.error.isNotBlank()) Note(state.error)
+                }
+                if (songs.isNotEmpty()) MusicActions(music, songs)
             }
             items(job.items, key = { it.track.id }) { item ->
+                if (item.song != null) {
+                    SongRow(music, item.song, item.number.coerceAtLeast(1))
+                    return@items
+                }
                 Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (item.number > 0) Text("${item.number}", Modifier.width(34.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Column(Modifier.weight(1f)) {
+                    TrackMark(item.number.coerceAtLeast(1), checked = false, enabled = false)
+                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         Text(item.track.title)
                         if (item.error.isNotEmpty()) Text(item.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                     }
@@ -440,11 +490,12 @@ fun JobScreen(state: AppState, modifier: Modifier) {
             }
         }
         Footer {
+            PlayerBar(music)
             if (job.running) {
-                WideOutline("취소", onClick = AppModel::cancel)
+                WideSecondary("취소", onClick = AppModel::cancel)
             } else {
                 if (job.done < job.items.size) WideButton(if (job.canceled) "남은 곡 이어받기" else "실패한 곡 다시 받기", onClick = AppModel::retry)
-                WideOutline("폴더 열기") {
+                WideSecondary("폴더 열기") {
                     openFailed = !openFolder(context, job)
                 }
             }
@@ -472,7 +523,6 @@ fun SettingsScreen(state: AppState, modifier: Modifier) {
             AudioQuality(state.output)
             Label("기본 MP4 화질")
             PictureQuality(state.output)
-            FolderRow(state)
             Label("제외할 구간")
             AdCategory.entries.forEach { c ->
                 CheckRow(c.label, if (c == AdCategory.INTRO) "켜면 곡 일부가 잘릴 수 있음" else "", c in state.categories) { AppModel.setCategory(c, it) }

@@ -22,7 +22,7 @@ object Store {
 
     fun keepAccess(context: Context, tree: Uri, old: Uri?) {
         context.contentResolver.takePersistableUriPermission(tree, ACCESS)
-        if (old != null && old != tree) {
+        if (old != null && old != tree && !MusicStore.get(context).usesFolder(old)) {
             try {
                 context.contentResolver.releasePersistableUriPermission(old, ACCESS)
             } catch (e: SecurityException) {

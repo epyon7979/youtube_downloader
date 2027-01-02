@@ -17,7 +17,7 @@ data class Output(val format: Format = Format.MP3, val kbps: Int = 192, val qual
     fun bytes(seconds: Double): Long = (seconds * rate * 125).toLong()
 }
 
-enum class Screen { HOME, LIST, JOB, SETTINGS }
+enum class Screen { HOME, LIST, JOB, SETTINGS, MUSIC }
 
 /** 곡 구간을 어떤 정보로 나누었는지 나타낸다. */
 enum class SourceKind(val label: String) {
@@ -51,6 +51,7 @@ data class JobItem(
     val number: Int,
     val status: ItemStatus = ItemStatus.WAIT,
     val percent: Int = 0,
+    val song: Song? = null,
     val error: String = "",
 )
 
@@ -66,6 +67,7 @@ data class DownloadJob(
     val running: Boolean = true,
     val canceled: Boolean = false,
     val message: String = "",
+    val sessionId: Long = System.nanoTime(),
 ) {
     val done get() = items.count { it.status == ItemStatus.DONE }
     val failed get() = items.count { it.status == ItemStatus.FAILED }
@@ -103,4 +105,10 @@ data class AppState(
 ) {
     val folderName get() = if (folder != null) treeName else Store.defaultFolder(output.format)
     val working get() = analyzing || job?.running == true
+
+    fun backScreen() = when (screen) {
+        Screen.JOB -> Screen.LIST
+        Screen.LIST -> if (job?.running == true) Screen.JOB else Screen.HOME
+        else -> Screen.HOME
+    }
 }
