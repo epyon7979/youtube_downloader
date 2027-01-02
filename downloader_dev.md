@@ -38,14 +38,14 @@
 | 요청 | 적용 결과 | 주요 파일 |
 |---|---|---|
 | UI 간소화 | 흰 배경과 파란 강조색, 입력란 안의 붙여넣기 버튼, 빈 주소 분석 방지, 그림자와 그라데이션 제거 | Look.kt, Screens.kt |
-| 분석 결과 가독성 | 곡 선택 상단 18sp, 영상 제목 16sp, 일반 굵기 적용. 실제 길이에 비례한 막대에서 선택·해제·제외 구간을 구분 | Screens.kt |
+| 분석 결과 가독성 | 곡 선택 상단 16sp, 영상 제목과 곡명 14sp, 설명과 버튼 12sp, 일반 굵기 적용. 실제 길이에 비례한 막대에서 선택·해제·제외 구간을 구분 | Screens.kt |
 | 저장 폴더 변경 | 다운로드 직전 곡 선택 화면으로 이동. 작업 중 변경을 막고 실패 시 재시도 전에 다시 선택 가능 | Screens.kt, Store.kt |
 | 화면 왕복 | 다운로드 중 ‘곡 선택’과 ‘다운로드 진행 보기’로 이동. 완료 후 ‘다운로드 결과’로 재진입. 검색어·스크롤 위치와 작업별 재생 상태 유지 | MainActivity.kt, Model.kt, Screens.kt, WorkService.kt |
 | MP3 다중 선택 | 완료된 MP3에 곡 선택 화면과 같은 원형 번호와 체크 표시 적용. 개별·전체 선택 및 선택곡 재생 지원 | Screens.kt, Music.kt |
 | 내 음악과 재생목록 | 완료된 MP3의 URI와 제목, 목록 이름과 순서를 SQLite에 보관. 재생목록을 삭제해도 원본 파일 유지 | AppModel.kt, MusicStore.kt, Store.kt |
-| 플레이어 | 개별·연속 재생, 일시정지, 이전·다음, 위치 이동 지원. 앱이 백그라운드로 가면 일시정지 | Music.kt |
+| 플레이어 | 개별·연속 재생, 일시정지, 이전·다음, 위치 이동 지원. MediaSessionService가 홈 이동 및 화면 꺼짐 중에도 재생을 담당 | Music.kt, PlaybackService.kt |
 
-**사용 범위** — 기록 기능을 적용한 뒤 앱에서 저장한 MP3가 ‘내 음악’에 표시된다. 이전에 저장한 파일은 자동으로 가져오지 않는다. 다운로드 작업의 백그라운드 실행과 음악의 백그라운드 재생은 지원 범위가 다르다.
+**사용 범위** — 기록 기능을 적용한 뒤 앱에서 저장한 MP3가 ‘내 음악’에 표시된다. 이전에 저장한 파일은 자동으로 가져오지 않는다. 다운로드와 음악 재생은 각각 별도 서비스에서 실행한다.
 
 ## 3. 검증 결과
 
@@ -73,6 +73,7 @@
 | 변환 중 화면 왕복 | 곡 선택 화면에서 1/5 완료를 확인하고 진행 화면에서 5/5 완료를 확인했다. | 통과 |
 | 완료 파일 검증 | 39분 49초 강의의 5개 챕터를 192kbps MP3로 저장했다. Android MediaStore에서 파일 5개의 크기와 재생 시간을 확인했다. 합계 57,339,758바이트였다. | 통과 |
 | 완료 후 선택·재생 | 두 곡을 체크하고 첫 곡의 재생 시간이 0:02까지 증가하는 것을 확인했다. 화면 왕복 후 두 곡의 선택이 유지됐다. | 통과 |
+| 백그라운드 재생 | 별도 앱의 무음 MP3로 테스트했다. 홈 이동 후 복귀 시 0:07까지 진행됐고, 재생 화면을 빠져나와 화면을 끈 동안 첫 곡 0:10에서 두 번째 곡 0:04로 넘어갔다. | 통과 |
 
 테스트용 파일 5개와 별도 앱은 검증 후 제거했다. 기존 앱에는 개선 APK를 업데이트하고 홈 화면 실행을 확인했다. 위 전송 시험은 특정 영상과 갱신한 테스트 앱 엔진에서 얻은 결과다. 최종 설치본의 모든 화질과 영상 유형에 대한 보장은 없다.
 
@@ -82,7 +83,7 @@
 |---|---|---|
 | 프로젝트 | [app_src](app_src/) · [빌드 설정](app_src/app/build.gradle.kts) · [매니페스트](app_src/app/src/main/AndroidManifest.xml) | 앱 재빌드, 의존성 및 권한 확인 |
 | 기존 보관 APK | [youtube_downloader_1.0.0.apk](release/youtube_downloader_1.0.0.apk) | 초기 배포본, 78,536,423바이트 |
-| 개선 APK | [app-release.apk](app_src/app/build/outputs/apk/release/app-release.apk) · [메타데이터](app_src/app/build/outputs/apk/release/output-metadata.json) | 후속 기능을 반영한 로컬 빌드, 83,276,222바이트 |
+| 개선 APK | [app-release.apk](app_src/app/build/outputs/apk/release/app-release.apk) · [메타데이터](app_src/app/build/outputs/apk/release/output-metadata.json) | 백그라운드 재생을 반영한 로컬 빌드, 84,466,745바이트 |
 | 테스트 보고서 | [JUnit XML](app_src/app/build/test-results/testDebugUnitTest/) | 로컬 생성물. 테스트를 다시 실행하면 갱신된다. |
 | 배포 계획 | [GOOGLE_PLAY_PLAN.md](GOOGLE_PLAY_PLAN.md) | 계정 확인, 정책, 서명, AAB, 테스트 트랙, 출시 후 운영 계획 |
 | 개발 결과서 | [downloader_dev.md](downloader_dev.md) | 계획 대비 이행 결과, 시험 근거와 후속 작업 |
@@ -92,7 +93,7 @@
 | 파일 | SHA-256 |
 |---|---|
 | 기존 보관 APK | `F9F89E234EB6322CEE84D23875D4910224D17C00AFF1B778A63DE21E1FC33A8E` |
-| 개선 APK | `3330B596592DAD1B8B416D702500348FDDC8CFE604883A4EFC36628C171A052A` |
+| 개선 APK | `CD87C8421D5682F9CCB33642673C6845A2B8EB62B371854FA769C9CDE9047C12` |
 
 ## 5. Google Play 계획 대비 준비 상태
 

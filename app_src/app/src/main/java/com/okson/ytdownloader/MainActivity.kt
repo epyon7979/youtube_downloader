@@ -73,6 +73,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun receive(intent: Intent?) {
+        if (intent?.action == PlaybackService.ACTION_OPEN_PLAYER) {
+            val state = AppModel.state.value
+            if (!state.analyzing && state.screen !in listOf(Screen.JOB, Screen.LIST)) {
+                AppModel.go(Screen.MUSIC)
+            }
+            return
+        }
         if (intent?.action != Intent.ACTION_SEND || intent.type != "text/plain") return
         val message = AppModel.receive(intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty())
         if (message.isNotEmpty()) Toast.makeText(this, message, Toast.LENGTH_LONG).show()

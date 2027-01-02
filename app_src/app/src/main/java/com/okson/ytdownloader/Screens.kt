@@ -80,7 +80,7 @@ internal fun TopBar(
         if (onBack != null) IconButton(onBack) { Icon(painterResource(R.drawable.ic_back), "뒤로") }
         Text(title, Modifier.weight(1f).padding(horizontal = 12.dp), color = Look.colors.onSurface,
             style = MaterialTheme.typography.titleLarge, fontWeight = weight,
-            fontSize = if (compact) 18.sp else MaterialTheme.typography.titleLarge.fontSize)
+            fontSize = if (compact) 16.sp else MaterialTheme.typography.titleLarge.fontSize)
         action()
     }
 }
@@ -260,7 +260,22 @@ fun DownloadScreens(state: AppState, modifier: Modifier) {
     key(state.job?.sessionId) {
         val music = rememberMusic()
         val downloads = rememberLazyListState()
-        if (state.screen == Screen.LIST) ListScreen(state, modifier, music, tracks, query) { query = it }
+        if (state.screen == Screen.LIST) {
+            val type = MaterialTheme.typography
+            val small = type.copy(
+                bodyLarge = type.bodyMedium.copy(fontWeight = FontWeight.Normal),
+                bodyMedium = type.bodySmall.copy(fontWeight = FontWeight.Normal),
+                bodySmall = type.bodySmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Normal),
+                labelLarge = type.labelMedium.copy(fontWeight = FontWeight.Normal),
+                labelMedium = type.labelSmall.copy(fontWeight = FontWeight.Normal),
+                titleLarge = type.titleMedium.copy(fontWeight = FontWeight.Normal),
+                titleMedium = type.bodyMedium.copy(fontWeight = FontWeight.Normal),
+                titleSmall = type.bodySmall.copy(fontWeight = FontWeight.Normal),
+            )
+            MaterialTheme(typography = small) {
+                ListScreen(state, modifier, music, tracks, query) { query = it }
+            }
+        }
         else JobScreen(state, modifier, music, downloads)
     }
 }

@@ -3,7 +3,7 @@ package com.okson.ytdownloader
 import android.content.Context
 import android.database.sqlite.SQLiteConstraintException
 import android.widget.Toast
-import androidx.activity.ComponentActivity
+import android.content.ComponentName
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -16,13 +16,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.media3.common.AudioAttributes
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
-import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -36,30 +35,54 @@ internal class Music(private val context: Context) : Player.Listener {
     var playing by mutableStateOf(false)
     var position by mutableIntStateOf(0)
     var duration by mutableIntStateOf(0)
-    private var queue = emptyList<Song>()
-    private var player: ExoPlayer? = null
+    private var player: MediaController? = null
+    private var pending = emptyList<Song>()
+    private var closed = false
+    private val connection = MediaController.Builder(
+        context, SessionToken(context, ComponentName(context, PlaybackService::class.java))
+    ).buildAsync()
+
+    init {
+        connection.addListener({
+            if (!closed) {
+                runCatching { connection.get() }.onSuccess { controller ->
+                    player = controller
+                    controller.addListener(this)
+                    sync(controller)
+                    if (pending.isNotEmpty()) start(pending)
+                }.onFailure {
+                    Toast.makeText(context, "재생 서비스에 연결하지 못했습니다.", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }, context.mainExecutor)
+    }
 
     fun start(songs: List<Song>) {
         if (songs.isEmpty()) return
-        val engine = player ?: ExoPlayer.Builder(context).build().also {
-            it.setAudioAttributes(AudioAttributes.DEFAULT, true)
-            it.setHandleAudioBecomingNoisy(true)
-            it.addListener(this)
-            player = it
+        val engine = player
+        if (engine == null) {
+            pending = songs
+            return
         }
-        queue = songs
-        engine.setMediaItems(songs.map { MediaItem.fromUri(it.uri) })
+        pending = emptyList()
+        engine.setMediaItems(songs.map { song ->
+            MediaItem.Builder().setMediaId(song.uri).setUri(song.uri)
+                .setMediaMetadata(MediaMetadata.Builder().setTitle(song.title).build())
+                .build()
+        })
         engine.prepare()
         engine.play()
     }
 
-    override fun onEvents(player: Player, events: Player.Events) {
+    override fun onEvents(player: Player, events: Player.Events) = sync(player)
+
+    private fun sync(player: Player) {
         if (player.playbackState == Player.STATE_ENDED || player.playerError != null) {
             current = null
             playing = false
             return
         }
-        current = queue.getOrNull(player.currentMediaItemIndex)
+        current = player.currentMediaItem?.let { Song(it.mediaId, it.mediaMetadata.title?.toString().orEmpty()) }
         playing = player.playWhenReady
         updateTime()
     }
@@ -79,26 +102,19 @@ internal class Music(private val context: Context) : Player.Listener {
     fun next() { player?.seekToNextMediaItem() }
     fun seek(value: Float) { player?.seekTo(value.toLong()) }
     fun release() {
+        closed = true
         player?.removeListener(this)
-        player?.release()
+        MediaController.releaseFuture(connection)
         player = null
     }
 }
 
 @Composable
 internal fun rememberMusic(): Music {
-    val context = LocalContext.current
+    val context = LocalContext.current.applicationContext
     val music = remember(context) { Music(context) }
     DisposableEffect(music) {
-        val lifecycle = (context as? ComponentActivity)?.lifecycle
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) music.pause()
-        }
-        lifecycle?.addObserver(observer)
-        onDispose {
-            lifecycle?.removeObserver(observer)
-            music.release()
-        }
+        onDispose { music.release() }
     }
     return music
 }
